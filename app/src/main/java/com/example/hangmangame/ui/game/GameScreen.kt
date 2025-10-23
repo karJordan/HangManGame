@@ -139,20 +139,13 @@ fun GameScreen(
             ) {
                 Text(displayWord, style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
-
-                if (gameOver) {
-                    Text(message)
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = onRestart) { Text("Restart") }
-                    Spacer(Modifier.height(16.dp))
-                }
-
-                // Keyboard below display word
-                GameKeyboard(
+                GameControls(
                     alphabet = alphabet,
                     guessed = guessed,
                     gameOver = gameOver,
-                    onLetterClick = onLetterClick
+                    message = message,
+                    onLetterClick = onLetterClick,
+                    onRestart = onRestart
                 )
             }
         }
