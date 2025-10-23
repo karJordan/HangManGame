@@ -34,7 +34,7 @@ fun GameScreen(viewModel: HangViewModel) {
         "Game Over!\n Word was: ${viewModel.getCurrentWord()}"
     }
 
-    Scaffold(
+    Scaffold(// ensures the game is displayed in the right part of screen
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Hangman Game") }
@@ -49,6 +49,8 @@ fun GameScreen(viewModel: HangViewModel) {
             gameOver = viewModel.gameOver,
             message = message,
             onRestart = { viewModel.startNewGame() },
+            category = viewModel.getCategory(),
+            onHelp = {viewModel.getHelp()},
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
@@ -68,7 +70,7 @@ fun PreviewGame() {
 
     GameScreen(
         livesLeft = lives, displayWord = display, guessed = guess, onLetterClick = {},
-        gameOver = game, message = message, onRestart = {}
+        gameOver = game, message = message, onRestart = {}, category = "Movies", onHelp = {}
     )
 }
 
@@ -81,7 +83,9 @@ fun GameScreen(
     gameOver: Boolean,
     message: String,
     onRestart: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    category: String,
+    onHelp: () -> Unit
 ) {
     val alphabet = ('A'..'Z').toList()
     val configuration = LocalConfiguration.current
@@ -89,7 +93,7 @@ fun GameScreen(
         configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
     if (isPortrait) {
-        // --- portrait layout ---
+        // portrait layout
         Column(
             modifier = modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -99,6 +103,8 @@ fun GameScreen(
             Spacer(Modifier.height(16.dp))
             HangmanPlatform(livesLeft = livesLeft, gameOver = gameOver)
             Spacer(Modifier.height(16.dp))
+            Text("Category is: $category")
+            Spacer(Modifier.height(5.dp))
             Text(displayWord, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(24.dp))
             GameControls(
@@ -107,10 +113,11 @@ fun GameScreen(
                 gameOver = gameOver,
                 message = message,
                 onLetterClick = onLetterClick,
-                onRestart = onRestart
+                onRestart = onRestart,
             )
+            Button(onHelp, enabled = !gameOver && livesLeft >2) {Text("Help Me") }
         }
-    } else {
+    } else {//landscape
         Row(
             modifier = modifier
                 .padding(16.dp)
@@ -118,7 +125,7 @@ fun GameScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            // Left side: lives + gallows
+            // Left side lives and gallows
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.weight(1f)
@@ -128,25 +135,38 @@ fun GameScreen(
                 Spacer(Modifier.height(8.dp))
                 HangmanPlatform(livesLeft = livesLeft, gameOver = gameOver)
             }
-
+            // middle displays the category, word and get help button
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.weight(1f)
+            ){
+                Text("Category is: $category")
+                Spacer(Modifier.height(5.dp))
+                Text(displayWord, style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onHelp, enabled = !gameOver && livesLeft > 2) {
+                    Text("Help Me")
+                }
+            }
             // Right side: display word above keyboard
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top,
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1.5f)// adjusted width to display all keys
                     .fillMaxHeight()
             ) {
-                Text(displayWord, style = MaterialTheme.typography.headlineMedium)
-                Spacer(Modifier.height(16.dp))
+
                 GameControls(
                     alphabet = alphabet,
                     guessed = guessed,
                     gameOver = gameOver,
                     message = message,
                     onLetterClick = onLetterClick,
-                    onRestart = onRestart
+                    onRestart = onRestart,
                 )
+
             }
         }
     }

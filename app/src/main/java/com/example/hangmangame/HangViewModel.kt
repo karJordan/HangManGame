@@ -7,13 +7,30 @@ import androidx.compose.runtime.setValue
 
 class HangViewModel : ViewModel() {
 
+    private val categories = listOf(
+        "MOVIES", "COUNTRIES", "CITIES", "BOOKS"
+    )
+
     // list that holds words used for the game
-    private val words = listOf(
-        "ANDROID", "KOTLIN", "COMPOSE", "MOBILE"
+    private val movies = listOf(
+        "FORREST GUMP", "THE GODFATHER", "STAR WARS", "AVATAR", "PULP FICTION", "TITANIC"
+    )
+    private val countries = listOf(
+        "UNITED KINGDOM", "NEW ZEALAND", "CHINA", "RUSSIA", "FRANCE", "SPAIN", "EGYPT"
+    )
+    private val cities = listOf(
+        "NEW YORK", "LONDON", "AUCKLAND", "PARIS", "AMSTERDAM", "BERLIN", "BARCELONA", "MIAMI"
+    )
+
+    private val books = listOf(
+        "THE HOBBIT", "HARRY POTTER", "THE BIBLE", "THE GREAT GATSBY", "FRANKENSTEIN"
     )
 
     // the current word for the game
     private var currentWord = ""
+
+    private var gameCategory = ""
+
 
     // Shows parts of current word that were found
     var displayWord by mutableStateOf("")
@@ -37,14 +54,23 @@ class HangViewModel : ViewModel() {
     }
 
 
-    // used by the initializer to start a new gaem
+    // used by the initializer to start a new game
     // sets current word chosen from words
     // makes the set of guessed letter empty
     // updates remaining lives to 6
     // makes gameOver false so game is running
     // calls updateDisplayedWord() which uses currentWord
     fun startNewGame() {
-        currentWord = words.random().uppercase()
+        gameCategory = categories.random()
+
+        currentWord = when (gameCategory) {
+            "MOVIES" -> movies.random().uppercase()
+            "COUNTRIES" -> countries.random().uppercase()
+            "CITIES" -> cities.random().uppercase()
+            "BOOKS" -> books.random().uppercase()
+            else -> movies.random().uppercase()  // fallback
+        }
+        //currentWord = movies.random().uppercase()
         guessedLetters = emptySet()
         livesLeft = 6
         gameOver = false
@@ -65,12 +91,37 @@ class HangViewModel : ViewModel() {
         }
     }
 
+    fun getHelp(){
+        if (gameOver || livesLeft <= 2) return  // do nothing if not allowed
+
+        // Find remaining letters not guessed yet
+        val remainingLetters = currentWord
+            .filter { it.isLetter() && !guessedLetters.contains(it) }
+            .toSet()
+
+        if (remainingLetters.isEmpty()) return  // all letters already revealed
+
+        // Pick one at random
+        val randomLetter = remainingLetters.random()
+
+        // Reveal that letter
+        guessedLetters = guessedLetters + randomLetter
+        updateDisplayedWord()
+
+        // Knock off one life
+        livesLeft--
+
+        if (livesLeft <= 0) gameOver = true
+    }
+
     private fun updateDisplayedWord() {
         displayWord = currentWord.map {
-            if (guessedLetters.contains(it)) it else '_'
+            if (!it.isLetter() || guessedLetters.contains(it)) it else '_'
         }.joinToString(" ")
     }
 
     fun getCurrentWord(): String = currentWord
+
+    fun getCategory(): String = gameCategory
 
 }

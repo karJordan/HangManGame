@@ -66,7 +66,7 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
     ) {
         val w = size.width
         val h = size.height
-
+        //Draw gallows
         // base
         drawLine(
             color = Color.Black,
@@ -104,7 +104,7 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
         val cx = w * 0.75f
         val topY = h * 0.2f
 
-        // --- head ---
+        // head
         if (headProgress > 0f) {
             drawCircle(
                 color = Color.Black,
@@ -120,8 +120,8 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
             drawCircle(Color.Black, 6f, Offset(cx + eyeOffsetX, topY + eyeOffsetY))
 
             // mouth
-            val mouthYOffset = if (!gameOver && livesLeft > 0) 40f else 50f
-            val mouthAngle = if (!gameOver && livesLeft > 0) 20f else 200f
+            val mouthYOffset = if (!gameOver && livesLeft > 0 || gameOver && livesLeft > 0) 40f else 50f
+            val mouthAngle = if (!gameOver && livesLeft > 0 || gameOver && livesLeft > 0) 20f else 200f
             drawArc(
                 color = Color.Black,
                 startAngle = mouthAngle,
@@ -132,7 +132,7 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
                 style = Stroke(width = 3f)
             )
         }
-// --- body ---
+        // body
         if (bodyProgress > 0f) {
             drawLine(
                 Color.Black,
@@ -142,7 +142,7 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
             )
         }
 
-        // --- legs ---
+        // legs
         if (leftLegProgress > 0f) {
             rotate(swingAngle, pivot = Offset(cx, topY + 180f)) {
                 drawLine(
@@ -163,7 +163,7 @@ fun HangmanPlatform(livesLeft: Int, gameOver: Boolean) {
                 )
             }
         }
-        // --- arms ---
+        // arms
         if (leftArmProgress > 0f) {
             rotate(swingAngle, pivot = Offset(cx, topY + 80f)) {
                 drawLine(

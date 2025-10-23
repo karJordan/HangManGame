@@ -50,13 +50,13 @@ import androidx.compose.ui.unit.dp
     }
 
     @Composable
-    fun GameControls(
+    fun GameControls(// displays end game and keyboard
         alphabet: List<Char>,
         guessed: Set<Char>,
         gameOver: Boolean,
         message: String,
         onLetterClick: (Char) -> Unit,
-        onRestart: () -> Unit
+        onRestart: () -> Unit,
     ) {
         if (gameOver) {
             Text(message)
@@ -65,5 +65,6 @@ import androidx.compose.ui.unit.dp
             Spacer(Modifier.height(16.dp))
         }
         GameKeyboard(alphabet, guessed, gameOver, onLetterClick)
+
     }
 

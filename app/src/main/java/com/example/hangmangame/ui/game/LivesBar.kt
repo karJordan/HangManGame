@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-
+// displays lives remaining
 @Composable
 fun LifeIconsRow(livesLeft: Int, totalLives: Int = 6) {
     Row(
